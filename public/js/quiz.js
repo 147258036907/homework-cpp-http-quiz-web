@@ -27,6 +27,7 @@
     quizProgress: document.getElementById('quizProgress'),
     progressFill: document.getElementById('progressFill'),
     answeredText: document.getElementById('answeredText'),
+    answerCard: document.getElementById('answerCard'),
     questionCard: document.getElementById('questionCard'),
     questionTags: document.getElementById('questionTags'),
     questionTitle: document.getElementById('questionTitle'),
@@ -130,6 +131,7 @@
     els.optionsList.replaceChildren();
     els.reviewList.replaceChildren();
     els.questionTags.replaceChildren();
+    els.answerCard.replaceChildren();
     resetScoreRing();
   }
 
@@ -157,6 +159,7 @@
       state.questions = payload.questions;
       state.answers = new Array(QUIZ_SIZE).fill(null);
 
+      buildAnswerCard();
       showView('quiz');
       renderQuestion({ focus: false });
     } catch (error) {
@@ -199,6 +202,7 @@
     renderOptions(question);
     updateProgress();
     updateNavigation();
+    syncAnswerCard();
 
     els.questionCard.classList.remove('is-entering');
     void els.questionCard.offsetWidth;
@@ -303,6 +307,45 @@
 
     state.currentIndex = index;
     renderQuestion({ focus });
+  }
+
+  // 答题卡：按题量生成 1~N 号按钮，点哪个就复用 goToQuestion 跳过去
+  function buildAnswerCard() {
+    const fragment = document.createDocumentFragment();
+
+    state.questions.forEach((question, index) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'answer-card-button';
+      button.dataset.index = String(index);
+      button.textContent = String(index + 1);
+      button.setAttribute('aria-label', `第 ${index + 1} 题`);
+      button.addEventListener('click', () => {
+        goToQuestion(index);
+        syncAnswerCard();
+      });
+      fragment.append(button);
+    });
+
+    els.answerCard.replaceChildren(fragment);
+    syncAnswerCard();
+  }
+
+  // 只更新状态类名：当前题高亮、答过的题号变绿
+  function syncAnswerCard() {
+    Array.from(els.answerCard.children).forEach((button, index) => {
+      const answered = typeof state.answers[index] === 'string';
+      const isCurrent = index === state.currentIndex;
+
+      button.classList.toggle('is-answered', answered);
+      button.classList.toggle('is-current', isCurrent);
+
+      if (isCurrent) {
+        button.setAttribute('aria-current', 'true');
+      } else {
+        button.removeAttribute('aria-current');
+      }
+    });
   }
 
   function setOptionsDisabled(disabled) {
@@ -596,6 +639,7 @@
 
     updateProgress();
     updateNavigation();
+    syncAnswerCard();
   });
 
   els.prevButton.addEventListener('click', () => {
