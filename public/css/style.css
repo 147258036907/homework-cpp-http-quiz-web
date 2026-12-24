@@ -851,6 +851,84 @@ svg {
   white-space: nowrap;
 }
 
+/* --------------------------------------------------------------------------
+   答题卡（题号导航）
+   -------------------------------------------------------------------------- */
+
+.answer-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 18px 0 20px;
+}
+
+.answer-card-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--line-strong);
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+.answer-card-button:hover {
+  border-color: rgba(37, 99, 235, 0.45);
+  color: #1e40af;
+  transform: translateY(-1px);
+}
+
+.answer-card-button:focus-visible {
+  outline: 2px solid rgba(37, 99, 235, 0.55);
+  outline-offset: 2px;
+}
+
+/* 已作答：变绿 */
+.answer-card-button.is-answered {
+  border-color: #a7f3d0;
+  background: #ecfdf5;
+  color: #047857;
+}
+
+/* 当前题：蓝底高亮，优先级高于已作答 */
+.answer-card-button.is-current {
+  border-color: transparent;
+  background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+  color: #ffffff;
+  box-shadow: 0 10px 22px rgba(37, 99, 235, 0.28);
+}
+
+.answer-card-button.is-current:hover {
+  color: #ffffff;
+}
+
+@media (max-width: 560px) {
+  .answer-card {
+    margin: 14px 0 16px;
+    gap: 6px;
+  }
+
+  .answer-card-button {
+    width: 32px;
+    height: 32px;
+    font-size: 12px;
+  }
+}
+
 .question-card {
   position: relative;
   overflow: hidden;
